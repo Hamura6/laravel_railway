@@ -32,19 +32,19 @@ class AffiliateForm extends Form
     public $profession_status = 'Elegir';
     #[Validate('nullable|min:3|max:100')]
     public $institution = '';
-    #[Validate('required|min:3|max:100')]
+    #[Validate('nullable|min:3|max:100')]
     public $address_office = '';
-    #[Validate('required|string|min:1|max:20')]
+    #[Validate('nullable|string|min:1|max:20')]
     public $address_number = '';
-    #[Validate('required|string|min:3|max:100')]
+    #[Validate('nullable|string|min:3|max:100')]
     public $zone = '';
-    #[Validate('required|string|min:3|max:100')]
+    #[Validate('nullable|string|min:3|max:100')]
     public $address_home = '';
-    #[Validate('required|string|min:1|max:20')]
+    #[Validate('nullable|string|min:1|max:20')]
     public $address_number_home = '';
-    #[Validate('required|string|min:1|max:100')]
+    #[Validate('nullable|string|min:1|max:100')]
     public $zone_home = '';
-    #[Validate('required|string|min:3|max:50')]
+    #[Validate('nullable|string|min:3|max:50')]
     public $sport = '';
     #[Validate('required|string|min:3|max:50')]
     public $place = '';
