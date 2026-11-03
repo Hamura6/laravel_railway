@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\DB;
 /**
  * @property int $id
  * @property string $amount
+ * @property string $discount
  * @property string $status
  * @property string $date
  * @property string $type

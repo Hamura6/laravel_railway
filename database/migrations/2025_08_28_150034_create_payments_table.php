@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('payments', function (Blueprint $table) {
             $table->id();
             $table->decimal('amount', 7, 2);
+            $table->decimal('discount', 5, 2)->default(0);
             $table->enum('status', ['Pagado', 'Por pagar']);
             $table->date('date');
             $table->enum('type',['cash','transfer'])->default('cash');

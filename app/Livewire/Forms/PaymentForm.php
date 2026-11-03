@@ -307,27 +307,24 @@ class PaymentForm extends Form
         if ($discount > 0) {
             $this->amount -= $this->amount * $discount / 100;
         }
-
         if ($remaining > 0) {
             $feeMonthly = Fee::find(1)->amount;
             $baseDate = $lastDate
-                ? Carbon::parse($lastDate)
-                : Carbon::parse($dateInitial)->firstOfMonth();
-
+            ? Carbon::parse($lastDate)
+            : Carbon::parse($dateInitial)->firstOfMonth();
             $monthsForward = (int)($remaining / $this->amount);
             $paymentDate = $baseDate->copy()->addMonths($monthsForward);
-
             $affiliate->payments()->create([
                 'amount'     => $totalPaid,
                 'status'     => 'Pagado',
-                'date'       => $paymentDate->copy()->addMonth(),
+                'date'       => $lastDate?$paymentDate:$paymentDate->copy()->subMonth(),
                 'discount'   => $discount,
                 'fee_id'     => $this->fee_id,
                 'type'       => $this->type,
                 'created_at' => $dateInitial,
                 'user_id'    => auth()->id(),
-            ]);
-
+                ]);
+                
             $fraction = fmod($remaining, $this->amount);
             if ($fraction > 0) {
                 $affiliate->payments()->create([

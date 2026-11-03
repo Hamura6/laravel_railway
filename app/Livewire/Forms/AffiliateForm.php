@@ -4,6 +4,7 @@ namespace App\Livewire\Forms;
 
 use App\Models\Affiliate;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Validate;
 use Livewire\Form;
@@ -17,6 +18,7 @@ class AffiliateForm extends Form
 /*             'enrollment_RPA' => ['required', 'numeric', Rule::unique('affiliates', 'enrollment_RPA')->ignore($this->id)],
  */         'number' => ['required', 'string','min:2','max:15', Rule::unique('affiliates', 'number')->ignore($this->id)],
             'date' => ['required', 'date', 'before_or_equal:today'],
+            'created_at' => ['required', 'date', 'before_or_equal:today'],
         ];
     }
     public ?Affiliate $affiliate;
@@ -51,6 +53,7 @@ class AffiliateForm extends Form
     #[Validate('required|not_in:Elegir')]
     public $university_id = 'Elegir';
     public $date = '';
+    public $created_at = '';
     public $number = '';
     #[Validate('required|not_in:Elegir')]
     public $status = 'Elegir';
@@ -81,6 +84,10 @@ class AffiliateForm extends Form
             'number',
             'status',
         ]));
+
+        $this->created_at = $affiliate->getRawOriginal('created_at')
+            ? Carbon::parse($affiliate->getRawOriginal('created_at'))->format('Y-m-d')
+            : '';
     }
     public function store(User $user)
     {

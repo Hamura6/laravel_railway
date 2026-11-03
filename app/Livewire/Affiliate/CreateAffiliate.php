@@ -188,6 +188,18 @@ class CreateAffiliate extends Component
     }
 
 
+    public function messages()
+    {
+        return [
+            'phones.required' => 'El campo teléfono es obligatorio.',
+            'phones.0.required' => 'El campo celular es obligatorio.',
+            'specialtiesArray.*.university_id.required' => 'El campo universidad es obligatorio.',
+            'specialtiesArray.*.specialty_id.required' => 'El campo especialidad es obligatorio.',
+            'specialtiesArray.*.area.required' => 'El campo área es obligatorio.',
+            'specialtiesArray.*.date.required' => 'El campo fecha es obligatorio.',
+        ];
+    }
+
     protected function getPhonesArray($user)
     {
         return $user->phones->pluck('number')->toArray();
