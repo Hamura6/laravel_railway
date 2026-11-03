@@ -169,6 +169,7 @@
                     <x-input-label title="Zona" name='form.zone' />
                 </div>
                 <div class="col-md-4">
+                    
                     <x-input-label title="Fecha de inscripción" type='date' name='form.created_at' />
                 </div>
             </div>
