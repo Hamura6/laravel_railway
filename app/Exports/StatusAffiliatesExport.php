@@ -3,6 +3,8 @@
 namespace App\Exports;
 
 use App\Models\Affiliate;
+use App\Models\Payment;
+use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
@@ -29,6 +31,36 @@ class StatusAffiliatesExport implements FromCollection, WithHeadings, WithEvents
         $estados = array_keys($this->statusTotal);
 
         $this->affiliates = Affiliate::select('id', 'user_id', 'status', 'created_at')
+            ->addSelect([
+                'ultimoPago' => Payment::selectRaw("
+                    CASE
+                        WHEN status = 'Por pagar'
+                            THEN DATE_SUB(`date`, INTERVAL 1 MONTH)
+                        ELSE `date`
+                    END
+                ")
+                    ->whereColumn('affiliate_id', 'affiliates.id')
+                    ->where('fee_id', 1)
+                    ->orderByRaw("
+                        CASE
+                            WHEN status = 'Por pagar' THEN 1
+                            ELSE 2
+                        END ASC
+                    ")
+                    ->orderByRaw("
+                        CASE
+                            WHEN status = 'Por pagar' THEN `date`
+                            ELSE NULL
+                        END ASC
+                    ")
+                    ->orderByRaw("
+                        CASE
+                            WHEN status != 'Por pagar' THEN `date`
+                            ELSE NULL
+                        END DESC
+                    ")
+                    ->limit(1)
+            ])
             ->with(['user:id,name,last_name'])
             ->whereIn('status', $estados)
             ->get();
@@ -51,6 +83,7 @@ class StatusAffiliatesExport implements FromCollection, WithHeadings, WithEvents
                 'Afiliado' => $affiliate->user->name . ' ' . $affiliate->user->last_name,
                 'Estado' => ucfirst($affiliate->status),
                 'Antigüedad (años)' => $affiliate->antique,
+                'Último pago aporte' => Carbon::parse($affiliate->ultimoPago)->locale('es')->isoFormat('MMMM YYYY'),
             ];
         });
 
@@ -60,7 +93,7 @@ class StatusAffiliatesExport implements FromCollection, WithHeadings, WithEvents
     public function headings(): array
     {
         return [
-            ['#', 'Matrícula', 'Afiliado', 'Estado', 'Antigüedad (años)'],
+            ['#', 'Matrícula', 'Afiliado', 'Estado', 'Antigüedad (años)', 'Último pago aporte'],
         ];
     }
 
@@ -81,20 +114,20 @@ class StatusAffiliatesExport implements FromCollection, WithHeadings, WithEvents
                 $sheet = $event->sheet->getDelegate();
 
          
-                $sheet->mergeCells('A1:E1');
+                $sheet->mergeCells('A1:F1');
                 $sheet->setCellValue('A1', 'REPORTE DE AFILIADOS POR ESTADO');
                 $sheet->getStyle('A1')->getFont()->setBold(true)->setSize(16);
                 $sheet->getStyle('A1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
 
                 $sheet->mergeCells('A2:C2');
-                $sheet->mergeCells('D2:E2');
+                $sheet->mergeCells('D2:F2');
                 $sheet->setCellValue('A2', 'INSTITUCIÓN: Ilustre Colegio de Abogados');
                 $sheet->setCellValue('D2', 'GESTIÓN: ' . now()->year);
 
-                $sheet->mergeCells('A3:E3');
+                $sheet->mergeCells('A3:F3');
                 $sheet->setCellValue('A3', 'ESTADOS: ' . $this->estadosText);
 
-                $sheet->mergeCells('A4:E4');
+                $sheet->mergeCells('A4:F4');
                 $sheet->setCellValue('A4', 'TOTAL DE AFILIADOS: ' . $this->total);
 
                 $sheet->setCellValue('A6', '');

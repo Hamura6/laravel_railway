@@ -59,6 +59,7 @@
                             <x-select name='form.status' title='Seleccione el estado'>
                                 <option value="Activo">Activo</option>
                                 <option value="Inactivo">Inactivo</option>
+                                <option value="Fallecido">Fallecidos</option>
                                 <option value="Exento">Exento</option>
                                 <option value="Retirada">Retirada</option>
                                 <option value="Licencia">Licencia</option>

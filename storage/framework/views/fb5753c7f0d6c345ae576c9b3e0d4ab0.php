@@ -186,6 +186,7 @@ unset($__errorArgs, $__bag); ?><!--[if ENDBLOCK]><![endif]-->
 <?php $component->withAttributes(['name' => 'form.status','title' => 'Seleccione el estado']); ?>
                                 <option value="Activo">Activo</option>
                                 <option value="Inactivo">Inactivo</option>
+                                <option value="Fallecido">Fallecidos</option>
                                 <option value="Exento">Exento</option>
                                 <option value="Retirada">Retirada</option>
                                 <option value="Licencia">Licencia</option>
@@ -661,6 +662,7 @@ unset($__errorArgs, $__bag); ?><!--[if ENDBLOCK]><![endif]-->
 <?php endif; ?>
                 </div>
                 <div class="col-md-4">
+                    
                     <?php if (isset($component)) { $__componentOriginale3da9d84bb64e4bc2eeebaafabfb2581 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginale3da9d84bb64e4bc2eeebaafabfb2581 = $attributes; } ?>
 <?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.input-label','data' => ['title' => 'Fecha de inscripción','type' => 'date','name' => 'form.created_at']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>

@@ -227,6 +227,36 @@ class PdfReportController extends Controller
 
 
         $affiliates = Affiliate::select('id', 'user_id', 'status', 'created_at')
+            ->addSelect([
+                'ultimoPago' => Payment::selectRaw("
+                    CASE
+                        WHEN status = 'Por pagar'
+                            THEN DATE_SUB(`date`, INTERVAL 1 MONTH)
+                        ELSE `date`
+                    END
+                ")
+                    ->whereColumn('affiliate_id', 'affiliates.id')
+                    ->where('fee_id', 1)
+                    ->orderByRaw("
+                        CASE
+                            WHEN status = 'Por pagar' THEN 1
+                            ELSE 2
+                        END ASC
+                    ")
+                    ->orderByRaw("
+                        CASE
+                            WHEN status = 'Por pagar' THEN `date`
+                            ELSE NULL
+                        END ASC
+                    ")
+                    ->orderByRaw("
+                        CASE
+                            WHEN status != 'Por pagar' THEN `date`
+                            ELSE NULL
+                        END DESC
+                    ")
+                    ->limit(1)
+            ])
             ->with(['user:id,name,last_name'])
             ->whereIn('status', $estados)
             ->get();
@@ -278,8 +308,8 @@ class PdfReportController extends Controller
         $pdf->SetFont('Arial', 'B', 8);
         $pdf->SetFillColor(230, 230, 230);
 
-        $headers = ['#', 'Matrícula', 'Afiliado', 'Estado', 'Antigüedad'];
-        $widths = [10, 25, 75, 40, 40];
+        $headers = ['#', 'Matrícula', 'Afiliado', 'Estado', 'Antigüedad', 'Último pago'];
+        $widths = [8, 18, 58, 30, 42, 34];
 
         foreach ($headers as $i => $header) {
             $pdf->Cell($widths[$i], 7, utf8_decode($header), 1, 0, 'C', true);
@@ -301,6 +331,8 @@ class PdfReportController extends Controller
             $pdf->Cell($widths[2], 6, utf8_decode($user->name . ' ' . $user->last_name), 1, 0, 'L', $fill);
             $pdf->Cell($widths[3], 6, utf8_decode($affiliate->status), 1, 0, 'C', $fill);
             $pdf->Cell($widths[4], 6, $affiliate->antique, 1, 0, 'C', $fill);
+            $ultimoPago = Carbon::parse($affiliate->ultimoPago)->locale('es')->isoFormat('MMMM YYYY');
+            $pdf->Cell($widths[5], 6, utf8_decode($ultimoPago), 1, 0, 'C', $fill);
 
             $pdf->Ln();
             $fill = !$fill;

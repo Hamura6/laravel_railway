@@ -46,7 +46,7 @@
 
     <div class="table-responsive">
 
-        <x-table-report class="table table-report table-striped table-bordered">
+        <x-table-report class="table table-report table-report-xs table-striped table-bordered">
             <x-slot name="header">
                 <th class="text-center">Matricula</th>
                 <th class="text-center">Affiliado</th>

@@ -33,6 +33,10 @@
         font-weight: bold;
         
     }
+    .table-report.table-report-xs th,
+    .table-report.table-report-xs td {
+        font-size: 6px !important;
+    }
 </style>
 
 <table {{ $attributes }} >
